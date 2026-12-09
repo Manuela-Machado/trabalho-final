@@ -1,0 +1,265 @@
+<!-- Informa ao navegador que este documento usa o padrão atual do HTML. -->
+<!DOCTYPE html>
+<!-- Abre o documento e informa tecnologias assistivas que o idioma é português do Brasil. -->
+<html lang="pt-BR">
+<!-- Contém configurações e recursos da página que não aparecem como conteúdo principal. -->
+<head>
+  <!-- Permite representar corretamente letras acentuadas e outros caracteres. -->
+  <meta charset="UTF-8">
+  <!-- Faz o layout acompanhar a largura da tela, importante em celulares. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Resume o conteúdo da página para navegadores e mecanismos de busca. -->
+  <meta name="description" content="Painel de desempenho dos hotéis fictícios de Port Alder.">
+  <!-- Define o texto exibido na aba do navegador. -->
+  <title>Painel de hotéis | Nice Rooms</title>
+  <!-- Carrega o arquivo separado que cuidará da aparência e da responsividade. -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Carrega a versão fixa da biblioteca usada futuramente para desenhar os gráficos. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<!-- Fecha as configurações do documento. -->
+</head>
+<!-- Começa o conteúdo da página que será apresentado no navegador. -->
+<body>
+  <!-- Cabeçalho semântico: identifica o painel e reúne seus controles principais. -->
+  <header>
+    <!-- Título principal da página; deve haver um único h1 como título geral. -->
+    <h1>Painel da associação de hotéis de Port Alder</h1>
+    <!-- Subtítulo que resume os assuntos cobertos pelo painel. -->
+    <p>Desempenho, decisões de preço e avaliações dos hóspedes</p>
+
+    <!-- Seção dos filtros; aria-labelledby associa a seção ao título indicado pelo id. -->
+    <section aria-labelledby="titulo-filtros">
+      <!-- Título da seção e destino da associação aria-labelledby. -->
+      <h2 id="titulo-filtros">Filtros</h2>
+      <!-- Agrupa os controles relacionados; nesta fase não há lógica de submissão. -->
+      <form>
+        <!-- Agrupa o rótulo e o seletor de categoria do hotel. -->
+        <div>
+          <!-- O atributo for associa este texto ao seletor com o mesmo id. -->
+          <label for="filtro-tier">Categoria do hotel</label>
+          <!-- Seletor de tier; o id será usado para encontrar o controle no JavaScript. -->
+          <select id="filtro-tier" name="tier">
+            <!-- Valor vazio representa a opção sem restrição de categoria. -->
+            <option value="">Todos os tiers</option>
+            <!-- Cada opção corresponde a um tier previsto no formato dos dados. -->
+            <option value="luxury">Luxury</option>
+            <option value="upscale">Upscale</option>
+            <option value="boutique">Boutique</option>
+            <option value="midscale">Midscale</option>
+            <option value="economy">Economy</option>
+          <!-- Fecha a lista de categorias. -->
+          </select>
+        <!-- Fecha o grupo do filtro de tier. -->
+        </div>
+
+        <!-- Agrupa o rótulo e o seletor de hotel. -->
+        <div>
+          <!-- O for liga o rótulo ao seletor de hotel. -->
+          <label for="filtro-hotel">Hotel</label>
+          <!-- A lista recebe um id estável para ser conectada à lógica em outra fase. -->
+          <select id="filtro-hotel" name="hotel">
+            <!-- Valor vazio representa a seleção de todos os hotéis. -->
+            <option value="">Todos os hotéis</option>
+            <!-- As opções de hotéis serão preenchidas a partir de DADOS na fase de lógica. -->
+          <!-- Fecha a lista de hotéis. -->
+          </select>
+        <!-- Fecha o grupo do filtro de hotel. -->
+        </div>
+
+        <!-- Agrupa o rótulo e o seletor de ano. -->
+        <div>
+          <!-- O for liga o rótulo ao seletor de ano. -->
+          <label for="filtro-ano">Ano</label>
+          <!-- O id permite que a futura lógica consulte o ano selecionado. -->
+          <select id="filtro-ano" name="ano">
+            <!-- Valor vazio representa todos os anos disponíveis. -->
+            <option value="">Todos os anos</option>
+            <!-- Opções de ano conforme o período descrito no plano do painel. -->
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          <!-- Fecha a lista de anos. -->
+          </select>
+        <!-- Fecha o grupo do filtro de ano. -->
+        </div>
+
+        <!-- Botão de ação; type=button evita enviar ou recarregar o formulário automaticamente. -->
+        <button type="button" id="limpar-filtros">Limpar filtros</button>
+      <!-- Fecha o formulário que contém os filtros. -->
+      </form>
+    <!-- Fecha a seção dos filtros. -->
+    </section>
+  <!-- Fecha o cabeçalho da página. -->
+  </header>
+
+  <!-- Área principal do painel, separada semanticamente do cabeçalho e do rodapé. -->
+  <main>
+    <!-- Mensagem preparada para estado sem resultados; hidden a mantém oculta inicialmente. -->
+    <p id="mensagem-vazio" role="status" hidden>
+      <!-- Texto que a futura lógica poderá exibir quando não houver dados no recorte. -->
+      Sem dados para os filtros selecionados.
+    <!-- Fecha a mensagem de estado vazio. -->
+    </p>
+
+    <!-- Seção dos indicadores; seu título também fornece um nome acessível à seção. -->
+    <section aria-labelledby="titulo-indicadores">
+      <!-- Título da área que reúne os cartões de KPI. -->
+      <h2 id="titulo-indicadores">Indicadores do período</h2>
+
+      <!-- Contêiner para organizar os cartões; o CSS poderá transformá-lo em grade ou flexbox. -->
+      <div>
+        <!-- Cartão de receita; o id permite atualizar seu conteúdo futuramente. -->
+        <article id="kpi-receita" aria-labelledby="titulo-kpi-receita">
+          <!-- Nome do indicador e título acessível associado ao cartão. -->
+          <h3 id="titulo-kpi-receita">Receita total</h3>
+          <!-- Traço é um marcador temporário, não um valor calculado. -->
+          <p>—</p>
+        <!-- Fecha o cartão de receita. -->
+        </article>
+
+        <!-- Cartão da taxa de ocupação. -->
+        <article id="kpi-ocupacao" aria-labelledby="titulo-kpi-ocupacao">
+          <!-- Nome do indicador de ocupação. -->
+          <h3 id="titulo-kpi-ocupacao">Ocupação</h3>
+          <!-- Espaço reservado para o valor que será calculado posteriormente. -->
+          <p>—</p>
+        <!-- Fecha o cartão de ocupação. -->
+        </article>
+
+        <!-- Cartão de ADR, a diária média dos quartos vendidos. -->
+        <article id="kpi-adr" aria-labelledby="titulo-kpi-adr">
+          <!-- Nome do indicador ADR. -->
+          <h3 id="titulo-kpi-adr">ADR</h3>
+          <!-- Espaço reservado para o valor calculado futuramente a partir dos dados. -->
+          <p>—</p>
+        <!-- Fecha o cartão de ADR. -->
+        </article>
+
+        <!-- Cartão de RevPAR, receita de quartos por quarto disponível. -->
+        <article id="kpi-revpar" aria-labelledby="titulo-kpi-revpar">
+          <!-- Nome do indicador RevPAR. -->
+          <h3 id="titulo-kpi-revpar">RevPAR</h3>
+          <!-- Espaço reservado para o valor calculado futuramente. -->
+          <p>—</p>
+        <!-- Fecha o cartão de RevPAR. -->
+        </article>
+
+        <!-- Cartão do índice RGI usado para comparação de desempenho. -->
+        <article id="kpi-rgi" aria-labelledby="titulo-kpi-rgi">
+          <!-- Nome do indicador de RGI. -->
+          <h3 id="titulo-kpi-rgi">RGI médio</h3>
+          <!-- Espaço reservado para o valor calculado futuramente. -->
+          <p>—</p>
+        <!-- Fecha o cartão de RGI. -->
+        </article>
+
+        <!-- Cartão da média das avaliações dos hóspedes. -->
+        <article id="kpi-nota" aria-labelledby="titulo-kpi-nota">
+          <!-- Nome do indicador de nota média. -->
+          <h3 id="titulo-kpi-nota">Nota média</h3>
+          <!-- Espaço reservado para a nota calculada futuramente. -->
+          <p>—</p>
+        <!-- Fecha o cartão de nota. -->
+        </article>
+      <!-- Fecha o contêiner dos cartões de KPI. -->
+      </div>
+    <!-- Fecha a seção dos indicadores. -->
+    </section>
+
+    <!-- Seção que reúne os quatro espaços visuais para gráficos. -->
+    <section aria-labelledby="titulo-graficos">
+      <!-- Título geral dos gráficos. -->
+      <h2 id="titulo-graficos">Análises</h2>
+
+      <!-- Cada article agrupa o título e a área de desenho de um gráfico. -->
+      <article aria-labelledby="titulo-grafico-revpar">
+        <!-- Título específico do gráfico mensal de RevPAR. -->
+        <h3 id="titulo-grafico-revpar">RevPAR por mês</h3>
+        <!-- Canvas é a área de desenho; Chart.js usará este id na fase de lógica.
+             role e aria-label dão um nome acessível ao gráfico. -->
+        <canvas id="grafico-revpar" role="img" aria-label="Gráfico de RevPAR por mês"></canvas>
+      <!-- Fecha o cartão do gráfico de RevPAR. -->
+      </article>
+
+      <!-- Cartão destinado à comparação de RGI entre hotéis. -->
+      <article aria-labelledby="titulo-grafico-rgi">
+        <!-- Título específico do gráfico de RGI. -->
+        <h3 id="titulo-grafico-rgi">RGI por hotel</h3>
+        <!-- Área onde Chart.js desenhará o RGI; aria-label descreve seu conteúdo. -->
+        <canvas id="grafico-rgi" role="img" aria-label="Gráfico de RGI por hotel"></canvas>
+      <!-- Fecha o cartão do gráfico de RGI. -->
+      </article>
+
+      <!-- Cartão destinado à comparação dos resultados das decisões de preço. -->
+      <article aria-labelledby="titulo-grafico-decisoes">
+        <!-- Título específico do gráfico de decisões. -->
+        <h3 id="titulo-grafico-decisoes">Resultados por decisão de preço</h3>
+        <!-- Área de desenho do gráfico de decisões com descrição acessível. -->
+        <canvas id="grafico-decisoes" role="img" aria-label="Gráfico dos resultados por decisão de preço"></canvas>
+      <!-- Fecha o cartão do gráfico de decisões. -->
+      </article>
+
+      <!-- Cartão destinado à distribuição das avaliações dos hóspedes. -->
+      <article aria-labelledby="titulo-grafico-notas">
+        <!-- Título específico do gráfico de notas. -->
+        <h3 id="titulo-grafico-notas">Distribuição das notas dos hóspedes</h3>
+        <!-- Área de desenho do gráfico de notas com descrição acessível. -->
+        <canvas id="grafico-notas" role="img" aria-label="Gráfico da distribuição das notas dos hóspedes"></canvas>
+      <!-- Fecha o cartão do gráfico de notas. -->
+      </article>
+    <!-- Fecha a seção de gráficos. -->
+    </section>
+
+    <!-- Seção da tabela que comparará os indicadores dos hotéis. -->
+    <section aria-labelledby="titulo-tabela">
+      <!-- Título da tabela e nome acessível da seção. -->
+      <h2 id="titulo-tabela">Comparativo por hotel</h2>
+      <!-- Contêiner que poderá receber rolagem horizontal em telas estreitas pelo CSS. -->
+      <div>
+        <!-- Tabela semântica para dados organizados em linhas e colunas. -->
+        <table>
+          <!-- Legenda que explica o conteúdo da tabela, inclusive para leitores de tela. -->
+          <caption>Indicadores calculados para cada hotel no período selecionado</caption>
+          <!-- Cabeçalho da tabela, separado semanticamente das linhas de dados. -->
+          <thead>
+            <!-- Uma linha agrupa os nomes das colunas. -->
+            <tr>
+              <!-- scope=col identifica cada célula como cabeçalho de coluna. -->
+              <th scope="col">Hotel</th>
+              <th scope="col">Tier</th>
+              <th scope="col">Ocupação</th>
+              <th scope="col">ADR</th>
+              <th scope="col">RevPAR</th>
+              <th scope="col">RGI</th>
+              <th scope="col">Nota média</th>
+            <!-- Fecha a linha de cabeçalhos. -->
+            </tr>
+          <!-- Fecha o cabeçalho da tabela. -->
+          </thead>
+          <!-- Corpo vazio por enquanto; a lógica futura criará aqui as linhas calculadas. -->
+          <tbody id="corpo-tabela"></tbody>
+        <!-- Fecha a tabela. -->
+        </table>
+      <!-- Fecha o contêiner da tabela. -->
+      </div>
+    <!-- Fecha a seção comparativa. -->
+    </section>
+  <!-- Fecha a área principal. -->
+  </main>
+
+  <!-- Rodapé com transparência sobre a origem e a natureza dos dados. -->
+  <footer>
+    <!-- Identifica a fonte de dados local usada pelo painel. -->
+    <p>Fonte dos dados: dataset Nice Rooms, carregado de <code>dashboard/dados.js</code>.</p>
+    <!-- Informa claramente que os registros não representam hotéis ou resultados reais. -->
+    <p>Aviso: este painel usa dados sintéticos; os hotéis e resultados são fictícios.</p>
+  <!-- Fecha o rodapé. -->
+  </footer>
+
+  <!-- Carrega primeiro a variável global DADOS para disponibilizá-la ao script do painel. -->
+  <script src="dados.js"></script>
+  <!-- Carrega depois o script que, em uma fase posterior, adicionará a lógica da interface. -->
+  <script src="script.js"></script>
+<!-- Fecha o conteúdo visível da página. -->
+</body>
+<!-- Fecha o documento HTML. -->
+</html>
