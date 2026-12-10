@@ -3,6 +3,10 @@ const formatadorNumero = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2
 });
+const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "USD"
+});
 
 // Mantém as escolhas atuais dos três filtros.
 const filtros = {
@@ -122,9 +126,23 @@ function desenharGraficoRevpar(mensal) {
         },
         y: {
           beginAtZero: true,
+          ticks: {
+            callback: function (valor) {
+              return `US$ ${formatadorNumero.format(valor)}`;
+            }
+          },
           title: {
             display: true,
-            text: "RevPAR (unidade monetária por quarto disponível)"
+            text: "RevPAR (US$ por quarto disponível)"
+          }
+        }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: function (contexto) {
+              return `RevPAR: US$ ${formatadorNumero.format(contexto.raw)}`;
+            }
           }
         }
       }
@@ -416,7 +434,7 @@ function calcularIndicadores(mensal, notas) {
 }
 
 // Escreve um valor formatado no parágrafo dentro do cartão indicado.
-function atualizarIndicador(id, valor, sufixo = "") {
+function atualizarIndicador(id, valor, sufixo = "", formatador = formatadorNumero) {
   const cartao = document.getElementById(id);
 
   if (!cartao) {
@@ -433,7 +451,7 @@ function atualizarIndicador(id, valor, sufixo = "") {
 
   elementoValor.textContent = valor === null
     ? "—"
-    : `${formatadorNumero.format(valor)}${sufixo}`;
+    : `${formatador.format(valor)}${sufixo}`;
 }
 
 // Exibe uma mensagem de erro na área de estado vazio do painel.
@@ -544,10 +562,10 @@ function obterSelecao() {
 function atualizarIndicadores(mensal, notas) {
   const indicadores = calcularIndicadores(mensal, notas);
 
-  atualizarIndicador("kpi-receita", indicadores.receita);
+  atualizarIndicador("kpi-receita", indicadores.receita, "", formatadorMoeda);
   atualizarIndicador("kpi-ocupacao", indicadores.ocupacao, "%");
-  atualizarIndicador("kpi-adr", indicadores.adr);
-  atualizarIndicador("kpi-revpar", indicadores.revpar);
+  atualizarIndicador("kpi-adr", indicadores.adr, "", formatadorMoeda);
+  atualizarIndicador("kpi-revpar", indicadores.revpar, "", formatadorMoeda);
   atualizarIndicador("kpi-rgi", indicadores.rgi);
   atualizarIndicador("kpi-nota", indicadores.nota);
 }
@@ -563,7 +581,7 @@ function incluirColunaReceitaTabela() {
 
   const cabecalhos = Array.from(linhaCabecalho.cells);
   const colunaJaExiste = cabecalhos.some(function (celula) {
-    return celula.textContent.trim() === "Receita total";
+    return celula.textContent.trim().startsWith("Receita total");
   });
 
   if (colunaJaExiste) {
@@ -572,7 +590,7 @@ function incluirColunaReceitaTabela() {
 
   const colunaReceita = document.createElement("th");
   colunaReceita.scope = "col";
-  colunaReceita.textContent = "Receita total";
+  colunaReceita.textContent = "Receita total (US$)";
 
   const colunaNota = cabecalhos.find(function (celula) {
     return celula.textContent.trim() === "Nota média";
@@ -597,10 +615,10 @@ function escaparHtml(texto) {
 }
 
 // Formata valores calculados ou mostra um traço quando não há resultado.
-function formatarValorTabela(valor, sufixo = "") {
+function formatarValorTabela(valor, sufixo = "", formatador = formatadorNumero) {
   return valor === null
     ? "—"
-    : `${formatadorNumero.format(valor)}${sufixo}`;
+    : `${formatador.format(valor)}${sufixo}`;
 }
 
 // Calcula e ordena os indicadores de cada hotel para preencher as linhas.
@@ -650,10 +668,10 @@ function atualizarTabela(hoteis, mensal, notas) {
         <td>${escaparHtml(hotel.nome)}</td>
         <td>${escaparHtml(tier)}</td>
         <td>${formatarValorTabela(indicadores.ocupacao, "%")}</td>
-        <td>${formatarValorTabela(indicadores.adr)}</td>
-        <td>${formatarValorTabela(indicadores.revpar)}</td>
+        <td>${formatarValorTabela(indicadores.adr, "", formatadorMoeda)}</td>
+        <td>${formatarValorTabela(indicadores.revpar, "", formatadorMoeda)}</td>
         <td>${formatarValorTabela(indicadores.rgi)}</td>
-        <td>${formatarValorTabela(indicadores.receita)}</td>
+        <td>${formatarValorTabela(indicadores.receita, "", formatadorMoeda)}</td>
         <td>${formatarValorTabela(indicadores.nota)}</td>
       </tr>
     `;
@@ -676,6 +694,10 @@ function atualizarPainel() {
     atualizarTabela([], [], []);
     secoesPainel.forEach(function (secao) {
       secao.hidden = true;
+    });
+    Object.keys(graficos).forEach(function (idCanvas) {
+      graficos[idCanvas].destroy();
+      delete graficos[idCanvas];
     });
     return;
   }
