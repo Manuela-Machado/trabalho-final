@@ -1,8 +1,5 @@
 # Diário de Campo — Manuela Machado da Silva
 
-> RASCUNHO: troque o nome, escolha a OPÇÃO A ou B do erro (apague a outra), confira os trechos dos prompts
-> com o texto exato que você enviou e reescreva os "por que foi bom" com as suas palavras.
-
 ## 3 Melhores Prompts que Usei
 
 ### Prompt 1: Pedir o glossário antes do código, com regras de trabalho
